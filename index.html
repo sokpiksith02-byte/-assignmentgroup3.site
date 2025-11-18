@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> </title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons for high-quality SVG icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+         /* Custom scrollbar styling for the sidebar */
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background-color: #e2e2e7; /* gray-300 */
+            border-radius: 1200px; /* rounded-full */
+        }
+        .sidebar-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        /* Style for the blur effect on the login screen */
+        .login-bg-blur {
+            background-image: url('background\ image.jpg'); /* Replace with your background image URL */
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+    <!--  View Container -->
+    <div id="app-container" class="min-h-screen flex flex-col">
+        <!-- Views are hidden by default -->
+        <div id="login-view" class="view hidden"></div>
+        <div id="app-view" class="view hidden flex-grow flex"></div>
+        <div id="pos-view" class="view hidden"></div>
+    </div>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- 1. Login View Template -->
+    <!-- ------------------------------------------------------------------- -->
+    <template id="login-template">
+        <div class="login-bg-blur flex flex-col items-center justify-center min-h-screen p-">
+            <!-- Semi-transparent overlay to enhance contrast -->
+            <div class="absolute inset-0 bg-black/30 backdrop-blur-sm"></div>
+
+            <!-- Login Card -->
+            <div class="relative w-full max-w-md bg-white/20 backdrop-blur-x p-8 rounded-3xl shadow-3xl transition-all duration-300">
+                <div class="flex flex-col items-center space-y-6">
+                    <!-- Logo Placeholder -->
+                    <div class=" p-0">
+                        <img src="logo image2.jpg" alt="Logo" class="w-20 h-19 object-contain rounded-full shadow-lg">
+                    </div>
+                    <h1 class="text-3xl font-extrabold text-white">Log In</h1>
+                    
+                    <form class="w-full space-y-4">
+                        <input type="text" placeholder="Username" class="w-full p-3 bg-white/70 border border-white/50 rounded-lg focus:ring-red-500 focus:border-red-500 placeholder-gray-800 transition-colors" required>
+                        <input type="password" placeholder="Password" class="w-full p-3 bg-white/70 border border-white/50 rounded-lg focus:ring-red-500 focus:border-red-500 placeholder-gray-800 transition-colors" required>
+                        
+                        <div class="text-center pt-2">
+                            <a href="#" class="text-sm font-semibold text-red-700 hover:text-red-200 transition-colors">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit" id="login-button" class="w-full bg-red-700 hover:bg-red-600 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.01]">
+                            Login
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Footer for Login Screen -->
+            <div class="absolute bottom-4 text-sm text-white/80">
+                &copy; 2025 Developed by Group(3) All rights reserved.
+            </div>
+        </div>
+    </template>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- 2. Application View Template (Dashboard/POS container) -->
+    <!-- ------------------------------------------------------------------- -->
+    <template id="app-template">
+        <!-- Sidebar Menu -->
+        <nav id="sidebar" class="fixed z-30 lg:relative lg:translate-x-0 w-64 bg-white shadow-xl h-full flex flex-col transition-transform duration-300 ease-in-out sidebar-scroll overflow-y-auto transform -translate-x-full lg:!translate-x-0">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <h2 class="text-xl font-bold text-gray-800">Menu</h2>
+                <img src="logo image2.jpg" alt="Logo" class="w-10 h-10 object-contain rounded-full shadow-lg">
+                <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-gray-700">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <ul class="flex-grow space-y-1 p-4">
+                <li class="p-3 text-lg font-semibold text-gray-800 border-b border-gray-100 mb-2">Management</li>
+                <li><a href="#" onclick="showView('dashboard-content')" class="menu-item active flex items-center p-3 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i> Dashboard
+                </a></li>
+                <li><a href="#" onclick="switchView('pos-view')" class="menu-item flex items-center p-3 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors">
+                    <i data-lucide="layers-3" class="w-5 h-5 mr-3"></i> Products
+                </a></li>
+                <li><a href="#" class="menu-item flex items-center p-3 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors">
+                    <i data-lucide="users" class="w-5 h-5 mr-3"></i> Customers
+                </a></li>
+                <li><a href="#" class="menu-item flex items-center p-3 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors">
+                    <i data-lucide="user-cog" class="w-5 h-5 mr-3"></i> Users
+                </a></li>
+                <li class="p-3 text-lg font-semibold text-gray-800 border-b border-gray-100 mt-4 mb-2">Settings & Reports</li>
+                <li><a href="#" class="menu-item flex items-center p-3 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors">
+                    <i data-lucide="settings" class="w-5 h-5 mr-3"></i> System Settings
+                </a></li>
+                <li><a href="#" class="menu-item flex items-center p-3 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors">
+                    <i data-lucide="file-text" class="w-5 h-5 mr-3"></i> Reports
+                </a></li>
+                <li><a href="#" onclick="switchView('login-view')" class="menu-item flex items-center p-3 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors">
+                    <i data-lucide="log-out" class="w-5 h-5 mr-3"></i> Log Out
+                </a></li>
+            </ul>
+            <div class="p-4 text-center text-sm text-gray-500 border-t border-gray-100">
+                Assignment Restaurant Manager<br>
+                <span class="text-xs">&copy; 2025 Develop by Group(3). All rights reserved. - v1.0</span>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div id="main-content-wrapper" class="flex-grow flex flex-col overflow-x-hidden">
+            <!-- Top Navigation Bar -->
+            <header class="sticky top-0 z-20 bg-white shadow-md p-4 flex justify-between items-center">
+                <button onclick="toggleSidebar()" class="lg:hidden text-gray-600 hover:text-gray-900 mr-4">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                  
+                
+                </button>
+                <h1 class="text-2xl font-extrabold text-gray-800 hidden md:block">Restaurant Manager</h1>
+                    
+                
+                <div class="flex items-center space-x-4">
+                    <!-- POS Button -->
+                    <button onclick="switchView('pos-view')" class="flex items-center space-x-2 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-full shadow-lg transition-colors">
+                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                        <span class="hidden sm:inline">POS</span>
+                    </button>
+                    <!-- Notification Bell -->
+                    <button class="text-gray-600 hover:text-gray-900 relative">
+                        <i data-lucide="bell" class="w-6 h-6"></i>
+                        <span class="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500"></span>
+                    </button>
+                    <!-- User Profile/Avatar -->
+                    <button class="flex items-center text-gray-600 hover:text-gray-900">
+                        <i data-lucide="user-circle" class="w-7 h-7"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Page Content (Switchable) -->
+            <main class="p-6 flex-grow overflow-y-auto">
+                <div id="dashboard-content" class="page-content">
+                    <!-- Dashboard Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <!-- Card 1: Sales -->
+                        <div class="bg-white p-5 rounded-xl shadow-lg flex items-center space-x-4 transition-transform duration-300 hover:scale-[1.02]">
+                            <div class="p-3 rounded-full bg-red-100 text-red-600">
+                                <i data-lucide="wallet" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-lg font-bold text-red-600">$850.00</p>
+                                <p class="text-sm text-gray-500">Sales</p>
+                            </div>
+                        </div>
+                        <!-- Card 2: Products -->
+                        <div class="bg-white p-5 rounded-xl shadow-lg flex items-center space-x-4 transition-transform duration-300 hover:scale-[1.02]">
+                            <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                                <i data-lucide="package" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-lg font-bold text-blue-600">235</p>
+                                <p class="text-sm text-gray-500">Products</p>
+                            </div>
+                        </div>
+                        <!-- Card 3: New Metric (Placeholder based on video's third card) -->
+                        <div class="bg-white p-5 rounded-xl shadow-lg flex items-center space-x-4 transition-transform duration-300 hover:scale-[1.02]">
+                            <div class="p-3 rounded-full bg-green-100 text-green-600">
+                                <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-lg font-bold text-green-600">45</p>
+                                <p class="text-sm text-gray-500">New Orders</p>
+                            </div>
+                        </div>
+                        <!-- Card 4: Income -->
+                        <div class="bg-white p-5 rounded-xl shadow-lg flex items-center space-x-4 transition-transform duration-300 hover:scale-[1.02]">
+                            <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                                <i data-lucide="coins" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-lg font-bold text-yellow-600">$2350.00</p>
+                                <p class="text-sm text-gray-500">Income</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Chart Card -->
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+                            <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Sale This Week (Revenue)</h2>
+                            <!-- Chart Placeholder (Replicating the line graph look) -->
+                            <div class="h-64 flex items-center justify-center">
+                                <svg width="100%" height="100%" viewBox="0 0 800 250" preserveAspectRatio="none">
+                                    <polyline fill="none" stroke="#22c55e" stroke-width="4"
+                                        points="50,200 150,150 250,50 350,100 450,20 550,180 650,120 750,220"
+                                        class="transition-all duration-500"/>
+                                    <!-- Simple X-axis labels -->
+                                    <text x="50" y="240" font-size="16" fill="#6b7280" text-anchor="middle">Mon</text>
+                                    <text x="150" y="240" font-size="16" fill="#6b7280" text-anchor="middle">Tue</text>
+                                    <text x="250" y="240" font-size="16" fill="#6b7280" text-anchor="middle">Wed</text>
+                                    <text x="350" y="240" font-size="16" fill="#6b7280" text-anchor="middle">Thu</text>
+                                    <text x="450" y="240" font-size="16" fill="#6b7280" text-anchor="middle">Fri</text>
+                                    <text x="550" y="240" font-size="16" fill="#6b7280" text-anchor="middle">Sat</text>
+                                    <text x="650" y="240" font-size="16" fill="#6b7280" text-anchor="middle">Sun</text>
+                                    <!-- Simple Y-axis lines -->
+                                    <line  x1="50" y1="220" x2="750" y2="220" stroke="#e5e7eb" stroke-dasharray="2" />
+                                    <line x1="50" y1="170" x2="750" y2="170" stroke="#e5e7eb" stroke-dasharray="2" />
+                                    <line x1="50" y1="120" x2="750" y2="120" stroke="#e5e7eb" stroke-dasharray="2" />
+                                    <line x1="50" y1="70" x2="750" y2="70" stroke="#e5e7eb" stroke-dasharray="2" />
+                                    <line x1="50" y1="20" x2="750" y2="20" stroke="#e5e7eb" stroke-dasharray="2" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Top Selling Products Card -->
+                        <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg">
+                            <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Top Selling Products (2025)</h2>
+                            <div class="space-y-4">
+                                <!-- Product Item 1 -->
+                                <div class="bg-gray-50 p-3 rounded-lg flex items-center space-x-4">
+                                    <img src="Speedy Spicy Spaghetti.jpg" alt="Spaghetti Carbonara" class="w-20 h-20 object-cover rounded-lg shadow-md">
+                                    <div>
+                                        <p class="font-bold text-gray-800">Spaghetti Carbonara</p>
+                                        <p class="text-red-600 font-semibold">$250.00</p>
+                                    </div>
+                                </div>
+                                <!-- Product Item 2 -->
+                                <div class="bg-gray-50 p-3 rounded-lg flex items-center space-x-4">
+                                    <img src="grill.jpg" alt="Grilled Steak" class="w-20 h-20 object-cover rounded-lg shadow-md">
+                                    <div>
+                                        <p class="font-bold text-gray-800">Grilled Sirloin Steak</p>
+                                        <p class="text-red-600 font-semibold">$350.00</p>
+                                    </div>
+                                </div>
+                                <!-- Product Item 3 -->
+                                <div class="bg-gray-50 p-3 rounded-lg flex items-center space-x-4">
+                                    <img src="Strawberry Vodka Mojito.jpg" alt="Cocktail" class="w-20 h-20 object-cover rounded-lg shadow-md">
+                                    <div>
+                                        <p class="font-bold text-gray-800">Classic Mojito</p>
+                                        <p class="text-red-600 font-semibold">$80.00</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer for App View -->
+                <footer class="mt-8 pt-4 border-t text-center text-sm text-gray-500">
+                    Assignment Restaurant Manager | &copy; 2025 Developed by Group(3). All rights reserved. - v1.0
+                </footer>
+            </main>
+        </div>
+    </template>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- 3. POS View Template -->
+    <!-- ------------------------------------------------------------------- -->
+    <template id="pos-template">
+        <div class="h-screen flex flex-col">
+            <!-- POS Header (Simplified from main app header) -->
+            <header class="bg-white shadow-md p-3 flex justify-between items-center sticky top-0 z-10">
+                <button onclick="switchView('app-view')" class="flex items-center text-gray-600 hover:text-gray-900">
+                    <i data-lucide="arrow-left" class="w-5 h-5 mr-2"></i> <span class="hidden sm:inline">Back to Dashboard</span>
+                </button>
+                <h1 class="text-xl font-bold text-gray-800">Point of Sale</h1>
+                <button onclick="switchView('app-view')" class="text-red-600 hover:text-red-700 font-semibold py-1 px-3 rounded-xl transition-colors">
+                    Dashboard
+                </button>
+            </header>
+
+            <!-- POS Content Grid -->
+            <div class="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 overflow-y-auto">
+                
+                <!-- Left Column: Order Cart (col-span-12 on mobile, col-span-5/6 on desktop) -->
+                <div class="lg:col-span-5 xl:col-span-6 flex flex-col bg-white rounded-xl shadow-lg p-4 h-full max-h-screen overflow-hidden">
+                    <div class="mb-4">
+                        <input type="text" placeholder="Scan/Search Product by Code or Name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    
+                    <!-- Cart Table -->
+                    <div class="flex-grow overflow-y-auto border border-gray-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Products</th>
+                                    <th class="px-2 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Price</th>
+                                    <th class="px-2 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Qty</th>
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pos-cart-body" class="bg-white divide-y divide-gray-200 text-sm">
+                                <!-- Mock Cart Items -->
+                                <tr class="hover:bg-gray-50 cursor-pointer">
+                                    <td class="px-4 py-3 font-medium text-gray-900">Spaghetti</td>
+                                    <td class="px-2 py-3 text-right">$128.00</td>
+                                    <td class="px-2 py-3 text-right">1</td>
+                                    <td class="px-4 py-3 text-right">$128.00</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 cursor-pointer">
+                                    <td class="px-4 py-3 font-medium text-gray-900">Coca Cola</td>
+                                    <td class="px-2 py-3 text-right">$5.00</td>
+                                    <td class="px-2 py-3 text-right">2</td>
+                                    <td class="px-4 py-3 text-right">$10.00</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 cursor-pointer">
+                                    <td class="px-4 py-3 font-medium text-gray-900">Milk</td>
+                                    <td class="px-2 py-3 text-right">$23.00</td>
+                                    <td class="px-2 py-3 text-right">1</td>
+                                    <td class="px-4 py-3 text-right">$23.00</td>
+                                </tr>
+                                <!-- Add more items to fill space -->
+                                <tr><td class="h-4"></td></tr>
+                                <tr><td class="h-4"></td></tr>
+                                <tr><td class="h-4"></td></tr>
+                                <tr><td class="h-4"></td></tr>
+                                <tr><td class="h-4"></td></tr>
+                                <tr><td class="h-4"></td></tr>
+                                <tr><td class="h-4"></td></tr>
+                                <tr><td class="h-4"></td></tr>
+                                <tr><td class="h-4"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Totals & Payment Actions -->
+                    <div class="mt-4 p-4 bg-gray-50 rounded-xl shadow-inner">
+                        <div class="flex justify-between items-center mb-3 p-2 bg-green-600 rounded-lg text-white font-extrabold text-xl shadow-md">
+                            <span>Total Payable:</span>
+                            <span>$161.00</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <!-- Discount/Shipping Inputs -->
+                            <div class="flex flex-col">
+                                <label class="text-xs font-medium text-gray-600">Discount</label>
+                                <input type="number" value="2" class="p-2 border border-gray-300 rounded-lg w-full text-right">
+                            </div>
+                            <div class="flex flex-col">
+                                <label class="text-xs font-medium text-gray-600">Shipping</label>
+                                <input type="number" value="0" class="p-2 border border-gray-300 rounded-lg w-full text-right">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3">
+                            <button class="flex items-center justify-center bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl shadow-lg transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-5 h-5 mr-1"></i> Reset
+                            </button>
+                            <button class="flex items-center justify-center bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow-lg transition-colors">
+                                <i data-lucide="credit-card" class="w-5 h-5 mr-1"></i> Pay Now
+                            </button>
+                            <button class="flex items-center justify-center bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 rounded-xl shadow-lg transition-colors">
+                                <i data-lucide="book-open-text" class="w-5 h-5 mr-1"></i> Draft
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Product Grid & Category (col-span-12 on mobile, col-span-7/6 on desktop) -->
+                <div class="lg:col-span-7 xl:col-span-6 flex flex-col space-y-4">
+                    
+                    <!-- Category & Search Bar -->
+                    <div class="bg-white rounded-xl shadow-lg p-4">
+                        <div class="flex justify-between items-center border-b pb-2 mb-3">
+                            <h2 class="text-lg font-semibold text-gray-800">List of Category</h2>
+                            <button class="text-red-500 hover:text-red-700 font-medium">Dashboard</button>
+                        </div>
+                        <input type="text" placeholder="Scan/Search Product by Code or Name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                    </div>
+
+                    <!-- Product Grid -->
+                    <div class="flex-grow bg-white rounded-xl shadow-lg p-4 overflow-y-auto">
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <!-- Mock Product Card 1 -->
+                            <div class="product-card cursor-pointer border border-gray-200 rounded-xl overflow-hidden shadow hover:shadow-lg transition-all duration-200 transform hover:scale-[1.03]">
+                                <img src="spa.jpg" alt="Spaghetti" class="w-full h-24 object-cover">
+                                <div class="p-3 text-center">
+                                    <p class="font-semibold text-sm text-gray-800 truncate">Spaghetti</p>
+                                    <p class="text-xs text-red-600 font-bold">$128.00</p>
+                                </div>
+                            </div>
+                            <!-- Mock Product Card 2 -->
+                            <div class="product-card cursor-pointer border border-gray-200 rounded-xl overflow-hidden shadow hover:shadow-lg transition-all duration-200 transform hover:scale-[1.03]">
+                                <img src="coke.jpg" alt="Coca Cola" class="w-full h-24 object-contain py-2">
+                                <div class="p-3 text-center">
+                                    <p class="font-semibold text-sm text-gray-800 truncate">Coca Cola</p>
+                                    <p class="text-xs text-red-600 font-bold">$5.00</p>
+                                </div>
+                            </div>
+                            <!-- Mock Product Card 3 -->
+                            <div class="product-card cursor-pointer border border-gray-200 rounded-xl overflow-hidden shadow hover:shadow-lg transition-all duration-200 transform hover:scale-[1.03]">
+                                <img src="milks.jpg" alt="Milk" class="w-full h-24 object-contain py-2">
+                                <div class="p-3 text-center">
+                                    <p class="font-semibold text-sm text-gray-800 truncate">Milk</p>
+                                    <p class="text-xs text-red-600 font-bold">$23.00</p>
+                                </div>
+                            </div>
+                            <!-- Mock Product Card 4 -->
+                            <div class="product-card cursor-pointer border border-gray-200 rounded-xl overflow-hidden shadow hover:shadow-lg transition-all duration-200 transform hover:scale-[1.03]">
+                                <img src="steak.webp" alt="Steak" class="w-full h-24 object-cover">
+                                <div class="p-3 text-center">
+                                    <p class="font-semibold text-sm text-gray-800 truncate">Steak</p>
+                                    <p class="text-xs text-red-600 font-bold">$250.00</p>
+                                </div>
+                            </div>
+                            <!-- Mock Product Card 5 -->
+                            <div class="product-card cursor-pointer border border-gray-200 rounded-xl overflow-hidden shadow hover:shadow-lg transition-all duration-200 transform hover:scale-[1.03]">
+                                <img src="Berger.avif" alt="Burger" class="w-full h-24 object-cover">
+                                <div class="p-3 text-center">
+                                    <p class="font-semibold text-sm text-gray-800 truncate">Burger</p>
+                                    <p class="text-xs text-red-600 font-bold">$25.00</p>
+                                </div>
+                            </div>
+                            <!-- Mock Product Card 6 -->
+                            <div class="product-card cursor-pointer border border-gray-200 rounded-xl overflow-hidden shadow hover:shadow-lg transition-all duration-200 transform hover:scale-[1.03]">
+                                <img src="Drink.jpg" alt="Cocktail" class="w-full h-24 object-cover">
+                                <div class="p-3 text-center">
+                                    <p class="font-semibold text-sm text-gray-800 truncate">Cocktail</p>
+                                    <p class="text-xs text-red-600 font-bold">$28.00</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Pagination -->
+                            <div class="col-span-2 md:col-span-3 flex justify-center items-center mt-4">
+                                <button class="p-2 text-gray-500 hover:text-red-500"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                                <span class="bg-red-500 text-white font-bold px-3 py-1 rounded-full mx-1">1</span>
+                                <span class="text-gray-600 px-3 py-1 rounded-full mx-1 cursor-pointer hover:bg-gray-200">2</span>
+                                <button class="p-2 text-gray-500 hover:text-red-500"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </template>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const appContainer = document.getElementById('app-container');
+            const loginView = document.getElementById('login-view');
+            const appView = document.getElementById('app-view');
+            const posView = document.getElementById('pos-view');
+            
+            // 1. Load Templates
+            loginView.innerHTML = document.getElementById('login-template').innerHTML;
+            appView.innerHTML = document.getElementById('app-template').innerHTML;
+            posView.innerHTML = document.getElementById('pos-template').innerHTML;
+
+            // 2. Initialize Lucide Icons (to render SVGs)
+            lucide.createIcons();
+
+            // 3. Setup Login listener
+            const loginButton = document.getElementById('login-button');
+            if (loginButton) {
+                loginButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // Mock login success
+                    switchView('app-view');
+                    // Ensure the dashboard content is shown first within the app-view
+                    showView('dashboard-content'); 
+                });
+            }
+
+            // Start on the login page
+            switchView('login-view');
+        });
+
+        function switchView(viewId) {
+            // Hide all main views
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.add('hidden');
+                // Remove flex layout from hidden views
+                view.classList.remove('flex', 'flex-grow');
+            });
+
+            // Show the requested view
+            const activeView = document.getElementById(viewId);
+            if (activeView) {
+                activeView.classList.remove('hidden');
+                // Add flex layout back to the app view or pos view
+                if (viewId === 'app-view' || viewId === 'pos-view') {
+                    activeView.classList.add('flex', 'flex-grow');
+                }
+            }
+            // Close sidebar on mobile after switching view
+            document.getElementById('sidebar')?.classList.add('-translate-x-full');
+            document.getElementById('sidebar-overlay')?.classList.add('hidden');
+            
+            // Re-render icons for the new view
+            lucide.createIcons();
+        }
+
+        function showView(contentId) {
+            // Switch content within the app-view/main area (for sidebar links)
+            document.querySelectorAll('.page-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            const activeContent = document.getElementById(contentId);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+            }
+
+            // Update active state in sidebar
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active', 'bg-red-600', 'text-white');
+                item.classList.add('text-gray-700', 'hover:bg-red-50', 'hover:text-red-600');
+            });
+            const activeLink = document.querySelector(`.menu-item[onclick*="${contentId}"]`);
+            if (activeLink) {
+                activeLink.classList.remove('text-gray-700', 'hover:bg-red-50', 'hover:text-red-600');
+                activeLink.classList.add('active', 'bg-red-600', 'text-white');
+            }
+            
+            // Close sidebar on mobile after selection
+            toggleSidebar(true);
+        }
+
+        function toggleSidebar(forceClose = false) {
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar) return;
+
+            if (forceClose || !sidebar.classList.contains('-translate-x-full')) {
+                // Close sidebar
+                sidebar.classList.add('-translate-x-full');
+            } else {
+                // Open sidebar
+                sidebar.classList.remove('-translate-x-full');
+            }
+        }
+    </script>
+</body>
+</html>
